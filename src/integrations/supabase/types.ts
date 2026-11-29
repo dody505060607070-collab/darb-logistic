@@ -4167,6 +4167,7 @@ export type Database = {
         Row: {
           last_run_ok: boolean | null
           last_successful_sync: string | null
+          token_expires_at: string | null
         }
         Relationships: []
       }

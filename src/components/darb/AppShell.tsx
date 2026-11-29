@@ -47,6 +47,7 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Badge } from "./ui";
 import { CommandPalette } from "./CommandPalette";
+import { PetroLoginChip } from "./PetroLoginAlert";
 import { CardArrangement } from './CardArrangement';
 import { useScreenNavigate, useScreenPath } from '@/lib/screen-navigation';
 import { getPresentationRuntime } from '@/lib/presentation-runtime';
@@ -320,6 +321,7 @@ export function AppShell({ children, staffOnly = true }: { children: ReactNode; 
             )}
           </div>
           <div className="mr-auto flex min-w-0 items-center gap-2">
+            <PetroLoginChip enabled={auth.roles.some((r) => (["owner", "ops_manager", "fleet_supervisor", "accountant", "maintenance"] as string[]).includes(r))} />
             <CommandPalette />
             <DisplayControls />
             <Notifications />

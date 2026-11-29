@@ -1,18 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
-import { Fuel, RefreshCw } from "lucide-react";
-import { toast } from "sonner";
+import { Fuel } from "lucide-react";
+import { PetroLoginAlert, usePetroStatus } from "@/components/darb/PetroLoginAlert";
 import { AppShell } from "@/components/darb/AppShell";
 import { Badge, DataTable, Kpi, PageHeader, Panel, type Col } from "@/components/darb/ui";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { db } from "@/lib/db";
 import { useAuth } from "@/lib/auth";
-import { errMsg, fmtDateTime, fmtNum, fmtSAR } from "@/lib/format";
-import { petroBackfillMonth, petroSyncNow } from "@/lib/petro.functions";
+import { fmtDateTime, fmtNum, fmtSAR } from "@/lib/format";
 
 type R = Record<string, any>;
 const ym = (d: Date) => d.toISOString().slice(0, 7);
@@ -20,11 +17,10 @@ const q = (key: unknown[], fn: () => Promise<R[]>) => ({ queryKey: ["petro", ...
 async function rows(p: PromiseLike<{ data: unknown; error: unknown }>): Promise<R[]> { const { data, error } = await p; if (error) throw error; return (data as R[]) ?? []; }
 
 export function PetroStatusBadge() {
-  const s = useQuery({ queryKey: ["petro", "status"], queryFn: async () => (await rows(db.from("petro_status").select("*")))[0] ?? null, staleTime: 60000 });
-  const v = s.data;
+  const v = usePetroStatus().data;
   if (!v || !v.last_successful_sync) return <Badge tone="neutral">بترو: لم يتم الربط</Badge>;
-  const fresh = Date.now() - new Date(v.last_successful_sync).getTime() < 45 * 60000;
-  if (v.last_run_ok === false) return <Badge tone="danger">ربط بترو متوقف — سجّل دخول في بترو</Badge>;
+  const fresh = Date.now() - new Date(v.last_successful_sync).getTime() < 6 * 3600000;
+  if (v.last_run_ok === false) return <Badge tone="danger">آخر إرسال من بترو لم يُحفظ كاملًا</Badge>;
   return fresh ? <Badge tone="success">بترو متصل</Badge> : <Badge tone="warning">آخر مزامنة بترو قديمة</Badge>;
 }
 
@@ -36,10 +32,6 @@ function PetroPage() {
   const [to, setTo] = useState(new Date().toISOString().slice(0, 10));
   const [month, setMonth] = useState(ym(new Date()));
   const [kind, setKind] = useState("");
-  const [startMonth, setStartMonth] = useState(ym(new Date(Date.now() - 180 * 86400000)));
-  const [progress, setProgress] = useState<string | null>(null);
-  const syncFn = useServerFn(petroSyncNow);
-  const backfillFn = useServerFn(petroBackfillMonth);
 
   const bal = useQuery(q(["bal"], () => rows(db.from("petro_balances").select("*").order("captured_at", { ascending: false }).limit(1))));
   const fuel = useQuery(q(["fuel", from, to], () => rows(db.from("petro_fuel_bills_v").select("id,billed_at,plate_ar,plate_en,branch,driver_name,fuel_type,liters,cost_inc_vat,station,odometer").gte("billed_at", from).lte("billed_at", `${to}T23:59:59`).order("billed_at", { ascending: false }).limit(2000))));
@@ -57,20 +49,6 @@ function PetroPage() {
   const totals = useMemo(() => (fuel.data ?? []).reduce((a, r) => ({ l: a.l + Number(r.liters || 0), c: a.c + Number(r.cost_inc_vat || 0) }), { l: 0, c: 0 }), [fuel.data]);
   const b = bal.data?.[0];
 
-  async function syncNow() {
-    try { const r = await syncFn(); r.ok ? toast.success("تمت المزامنة") : toast.error(r.error === "no token" || !r.error ? "لا يوجد دخول صالح في بترو — افتح لوحة بترو وسجّل دخول" : "فشلت المزامنة مع بترو"); qc.invalidateQueries({ queryKey: ["petro"] }); }
-    catch (e) { toast.error(errMsg(e)); }
-  }
-  async function backfill() {
-    const last = ym(new Date(new Date().setUTCDate(0)));
-    const months: string[] = []; for (let d = new Date(`${startMonth}-01T00:00:00Z`); ym(d) <= last; d.setUTCMonth(d.getUTCMonth() + 1)) months.push(ym(d));
-    for (const [i, m] of months.entries()) {
-      setProgress(`جاري استيراد ${m} (${i + 1}/${months.length})`);
-      try { const r = await backfillFn({ data: { month: m } }); if (!r.ok) { toast.error(`توقف الاستيراد عند ${m}`); break; } } catch (e) { toast.error(errMsg(e)); break; }
-    }
-    setProgress(null); qc.invalidateQueries({ queryKey: ["petro"] });
-  }
-
   const fuelCols: Col<R>[] = [
     { key: "billed_at", label: "التاريخ", render: (r) => fmtDateTime(r.billed_at) },
     { key: "plate_ar", label: "اللوحة", render: (r) => r.plate_ar || r.plate_en || "—" },
@@ -81,8 +59,9 @@ function PetroPage() {
   ];
   return (
     <div dir="rtl">
-      <PageHeader title="الوقود والصيانة (بترو)" icon={<Fuel />} subtitle="نسخة للقراءة فقط من لوحة بترو؛ لا تُعتمد أي مصروفات تلقائيًا."
-        actions={<div className="flex flex-wrap items-center gap-2"><PetroStatusBadge /><Button variant="outline" size="sm" onClick={syncNow}><RefreshCw className="size-4" />مزامنة الآن</Button></div>} />
+      <PageHeader title="الوقود والصيانة (بترو)" icon={<Fuel />} subtitle="نسخة للقراءة فقط من لوحة بترو، تصل من إضافة المتصفح؛ لا تُعتمد أي مصروفات تلقائيًا."
+        actions={<PetroStatusBadge />} />
+      <PetroLoginAlert />
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi label="إجمالي الرصيد" value={b ? fmtSAR(b.total_balance) : "لم يتم الربط"} />
         <Kpi label="رصيد الوقود" value={b ? fmtSAR(b.petrol_balance) : "—"} />
@@ -90,7 +69,7 @@ function PetroPage() {
         <Kpi label="رصيد الصيانة" value={b ? fmtSAR(b.service_balance) : "—"} />
       </div>
       <Tabs defaultValue="fuel">
-        <TabsList className="flex-wrap"><TabsTrigger value="fuel">فواتير الوقود</TabsTrigger><TabsTrigger value="odo">تقرير العدّاد</TabsTrigger><TabsTrigger value="oil">تغيير الزيت</TabsTrigger><TabsTrigger value="svc">الصيانة</TabsTrigger><TabsTrigger value="wash">الغسيل</TabsTrigger><TabsTrigger value="ledger">كشف الحساب</TabsTrigger>{admin && <TabsTrigger value="import">استيراد الأرشيف</TabsTrigger>}</TabsList>
+        <TabsList className="flex-wrap"><TabsTrigger value="fuel">فواتير الوقود</TabsTrigger><TabsTrigger value="odo">تقرير العدّاد</TabsTrigger><TabsTrigger value="oil">تغيير الزيت</TabsTrigger><TabsTrigger value="svc">الصيانة</TabsTrigger><TabsTrigger value="wash">الغسيل</TabsTrigger><TabsTrigger value="ledger">كشف الحساب</TabsTrigger>{admin && <TabsTrigger value="import">طريقة التحديث</TabsTrigger>}</TabsList>
         <TabsContent value="fuel"><Panel title={`إجمالي: ${fmtNum(totals.l, 1)} لتر — ${fmtSAR(totals.c)}`}>
           <DataTable rows={fuel.data} loading={fuel.isLoading} error={fuel.error} cols={fuelCols} searchKeys={["plate_ar", "plate_en", "driver_name", "branch"]} pageSize={25}
             filters={<div className="flex gap-2"><Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} aria-label="من" /><Input type="date" value={to} onChange={(e) => setTo(e.target.value)} aria-label="إلى" /></div>} />
@@ -108,9 +87,13 @@ function PetroPage() {
         <TabsContent value="ledger"><Panel><DataTable rows={ledger.data} loading={ledger.isLoading} error={ledger.error} pageSize={50}
           filters={<Input type="month" value={month} onChange={(e) => setMonth(e.target.value)} aria-label="الشهر" />}
           cols={[{ key: "entry_date", label: "التاريخ" }, { key: "statement", label: "البيان" }, { key: "debit", label: "مدين", render: (r) => fmtSAR(r.debit) }, { key: "credit", label: "دائن", render: (r) => fmtSAR(r.credit) }, { key: "balance", label: "الرصيد", render: (r) => fmtSAR(r.balance) }]} /></Panel></TabsContent>
-        {admin && <TabsContent value="import"><Panel title="استيراد أرشيف بترو">
-          <div className="flex flex-wrap items-center gap-2"><span className="text-sm">من شهر</span><Input type="month" className="w-44" value={startMonth} onChange={(e) => setStartMonth(e.target.value)} aria-label="من شهر" /><Button disabled={!!progress} onClick={backfill}>استيراد أرشيف بترو</Button></div>
-          {progress && <p className="mt-3 text-sm text-muted-foreground">{progress}</p>}
+        {admin && <TabsContent value="import"><Panel title="كيف تصل بيانات بترو؟">
+          <ol className="list-decimal space-y-1 pe-5 text-sm leading-7">
+            <li>على الكمبيوتر الذي عليه إضافة درب، افتح app.petroapp.com.sa وسجّل دخولك مع كود التحقق.</li>
+            <li>الإضافة تقرأ البيانات من بترو داخل متصفحك وترسلها إلى هنا تلقائيًا.</li>
+            <li>لاستيراد شهور قديمة استخدم خيار الأرشيف داخل الإضافة نفسها.</li>
+          </ol>
+          <p className="mt-3 text-sm text-muted-foreground">الموقع لا يتصل ببترو ولا يحفظ بيانات دخولك.</p>
         </Panel></TabsContent>}
       </Tabs>
     </div>

@@ -470,6 +470,13 @@
       "when": 1795915464741,
       "tag": "0066_petro_fingerprint_login_alert",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1795934714163,
+      "tag": "0067_petro_extension_push_only",
+      "breakpoints": true
     }
   ]
 }
