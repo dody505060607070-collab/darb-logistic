@@ -1978,6 +1978,546 @@ export type Database = {
         }
         Relationships: []
       }
+      petro_balances: {
+        Row: {
+          active_branches: number | null
+          active_drivers: number | null
+          captured_at: string | null
+          id: number
+          petrol_balance: number | null
+          raw: Json | null
+          service_balance: number | null
+          total_balance: number | null
+          wallet_balance: number | null
+          washing_balance: number | null
+        }
+        Insert: {
+          active_branches?: number | null
+          active_drivers?: number | null
+          captured_at?: string | null
+          id?: number
+          petrol_balance?: number | null
+          raw?: Json | null
+          service_balance?: number | null
+          total_balance?: number | null
+          wallet_balance?: number | null
+          washing_balance?: number | null
+        }
+        Update: {
+          active_branches?: number | null
+          active_drivers?: number | null
+          captured_at?: string | null
+          id?: number
+          petrol_balance?: number | null
+          raw?: Json | null
+          service_balance?: number | null
+          total_balance?: number | null
+          wallet_balance?: number | null
+          washing_balance?: number | null
+        }
+        Relationships: []
+      }
+      petro_branches: {
+        Row: {
+          active: boolean | null
+          city: string | null
+          id: number
+          max_vehicles_num: number | null
+          petrol_balance: number | null
+          raw: Json | null
+          services_balance: number | null
+          synced_at: string | null
+          title: string | null
+          vehicles_count: number | null
+          washing_balance: number | null
+        }
+        Insert: {
+          active?: boolean | null
+          city?: string | null
+          id: number
+          max_vehicles_num?: number | null
+          petrol_balance?: number | null
+          raw?: Json | null
+          services_balance?: number | null
+          synced_at?: string | null
+          title?: string | null
+          vehicles_count?: number | null
+          washing_balance?: number | null
+        }
+        Update: {
+          active?: boolean | null
+          city?: string | null
+          id?: number
+          max_vehicles_num?: number | null
+          petrol_balance?: number | null
+          raw?: Json | null
+          services_balance?: number | null
+          synced_at?: string | null
+          title?: string | null
+          vehicles_count?: number | null
+          washing_balance?: number | null
+        }
+        Relationships: []
+      }
+      petro_drivers: {
+        Row: {
+          active: boolean | null
+          branch: string | null
+          code: string | null
+          id: number
+          mobile: string | null
+          name: string | null
+          raw: Json | null
+          synced_at: string | null
+          username: string | null
+          vehicle_ids: number[] | null
+        }
+        Insert: {
+          active?: boolean | null
+          branch?: string | null
+          code?: string | null
+          id: number
+          mobile?: string | null
+          name?: string | null
+          raw?: Json | null
+          synced_at?: string | null
+          username?: string | null
+          vehicle_ids?: number[] | null
+        }
+        Update: {
+          active?: boolean | null
+          branch?: string | null
+          code?: string | null
+          id?: number
+          mobile?: string | null
+          name?: string | null
+          raw?: Json | null
+          synced_at?: string | null
+          username?: string | null
+          vehicle_ids?: number[] | null
+        }
+        Relationships: []
+      }
+      petro_fuel_bills: {
+        Row: {
+          billed_at: string | null
+          branch: string | null
+          cost: number | null
+          cost_inc_vat: number | null
+          driver_id: number | null
+          driver_name: string | null
+          fuel_price: number | null
+          fuel_type: string | null
+          id: number
+          lat: number | null
+          liters: number | null
+          lng: number | null
+          odometer: number | null
+          odometer_image: string | null
+          plate_ar: string | null
+          raw: Json | null
+          service_fee: number | null
+          station: string | null
+          station_branch: string | null
+          synced_at: string | null
+          vehicle_id: number | null
+        }
+        Insert: {
+          billed_at?: string | null
+          branch?: string | null
+          cost?: number | null
+          cost_inc_vat?: number | null
+          driver_id?: number | null
+          driver_name?: string | null
+          fuel_price?: number | null
+          fuel_type?: string | null
+          id: number
+          lat?: number | null
+          liters?: number | null
+          lng?: number | null
+          odometer?: number | null
+          odometer_image?: string | null
+          plate_ar?: string | null
+          raw?: Json | null
+          service_fee?: number | null
+          station?: string | null
+          station_branch?: string | null
+          synced_at?: string | null
+          vehicle_id?: number | null
+        }
+        Update: {
+          billed_at?: string | null
+          branch?: string | null
+          cost?: number | null
+          cost_inc_vat?: number | null
+          driver_id?: number | null
+          driver_name?: string | null
+          fuel_price?: number | null
+          fuel_type?: string | null
+          id?: number
+          lat?: number | null
+          liters?: number | null
+          lng?: number | null
+          odometer?: number | null
+          odometer_image?: string | null
+          plate_ar?: string | null
+          raw?: Json | null
+          service_fee?: number | null
+          station?: string | null
+          station_branch?: string | null
+          synced_at?: string | null
+          vehicle_id?: number | null
+        }
+        Relationships: []
+      }
+      petro_ledger: {
+        Row: {
+          balance: number | null
+          credit: number | null
+          debit: number | null
+          entry_date: string | null
+          month: string
+          num: string
+          raw: Json | null
+          statement: string | null
+          synced_at: string | null
+        }
+        Insert: {
+          balance?: number | null
+          credit?: number | null
+          debit?: number | null
+          entry_date?: string | null
+          month: string
+          num: string
+          raw?: Json | null
+          statement?: string | null
+          synced_at?: string | null
+        }
+        Update: {
+          balance?: number | null
+          credit?: number | null
+          debit?: number | null
+          entry_date?: string | null
+          month?: string
+          num?: string
+          raw?: Json | null
+          statement?: string | null
+          synced_at?: string | null
+        }
+        Relationships: []
+      }
+      petro_odometer_report: {
+        Row: {
+          branch: string | null
+          consumption_rate: number | null
+          consumption_ratio: string | null
+          diff: string | null
+          diff_color: string | null
+          effective_rate: number | null
+          filling_times: number | null
+          first_odometer: number | null
+          km_per_liter: number | null
+          last_odometer: number | null
+          liters: number | null
+          mileage: number | null
+          month: string
+          plate_en: string | null
+          raw: Json | null
+          synced_at: string | null
+          total_cost: number | null
+          vehicle_id: number
+        }
+        Insert: {
+          branch?: string | null
+          consumption_rate?: number | null
+          consumption_ratio?: string | null
+          diff?: string | null
+          diff_color?: string | null
+          effective_rate?: number | null
+          filling_times?: number | null
+          first_odometer?: number | null
+          km_per_liter?: number | null
+          last_odometer?: number | null
+          liters?: number | null
+          mileage?: number | null
+          month: string
+          plate_en?: string | null
+          raw?: Json | null
+          synced_at?: string | null
+          total_cost?: number | null
+          vehicle_id: number
+        }
+        Update: {
+          branch?: string | null
+          consumption_rate?: number | null
+          consumption_ratio?: string | null
+          diff?: string | null
+          diff_color?: string | null
+          effective_rate?: number | null
+          filling_times?: number | null
+          first_odometer?: number | null
+          km_per_liter?: number | null
+          last_odometer?: number | null
+          liters?: number | null
+          mileage?: number | null
+          month?: string
+          plate_en?: string | null
+          raw?: Json | null
+          synced_at?: string | null
+          total_cost?: number | null
+          vehicle_id?: number
+        }
+        Relationships: []
+      }
+      petro_oil_change_due: {
+        Row: {
+          branch: string | null
+          current_odometer: number | null
+          last_change_date: string | null
+          last_oil_odometer: number | null
+          oil_product: string | null
+          plate_ar: string | null
+          plate_en: string | null
+          raw: Json | null
+          remaining_km: number | null
+          service_interval_km: number | null
+          should_change_at: number | null
+          synced_at: string | null
+          vehicle_id: number
+        }
+        Insert: {
+          branch?: string | null
+          current_odometer?: number | null
+          last_change_date?: string | null
+          last_oil_odometer?: number | null
+          oil_product?: string | null
+          plate_ar?: string | null
+          plate_en?: string | null
+          raw?: Json | null
+          remaining_km?: number | null
+          service_interval_km?: number | null
+          should_change_at?: number | null
+          synced_at?: string | null
+          vehicle_id: number
+        }
+        Update: {
+          branch?: string | null
+          current_odometer?: number | null
+          last_change_date?: string | null
+          last_oil_odometer?: number | null
+          oil_product?: string | null
+          plate_ar?: string | null
+          plate_en?: string | null
+          raw?: Json | null
+          remaining_km?: number | null
+          service_interval_km?: number | null
+          should_change_at?: number | null
+          synced_at?: string | null
+          vehicle_id?: number
+        }
+        Relationships: []
+      }
+      petro_service_bills: {
+        Row: {
+          branch: string | null
+          cost: number | null
+          cost_inc_vat: number | null
+          created_at_petro: string | null
+          doc_type: string | null
+          id: number
+          kind: string | null
+          plate_ar: string | null
+          products: string | null
+          raw: Json | null
+          service_center: string | null
+          synced_at: string | null
+          vehicle_id: number | null
+        }
+        Insert: {
+          branch?: string | null
+          cost?: number | null
+          cost_inc_vat?: number | null
+          created_at_petro?: string | null
+          doc_type?: string | null
+          id: number
+          kind?: string | null
+          plate_ar?: string | null
+          products?: string | null
+          raw?: Json | null
+          service_center?: string | null
+          synced_at?: string | null
+          vehicle_id?: number | null
+        }
+        Update: {
+          branch?: string | null
+          cost?: number | null
+          cost_inc_vat?: number | null
+          created_at_petro?: string | null
+          doc_type?: string | null
+          id?: number
+          kind?: string | null
+          plate_ar?: string | null
+          products?: string | null
+          raw?: Json | null
+          service_center?: string | null
+          synced_at?: string | null
+          vehicle_id?: number | null
+        }
+        Relationships: []
+      }
+      petro_settings: {
+        Row: {
+          expires_at: string | null
+          id: number
+          token: string | null
+          updated_at: string | null
+          updated_by: string | null
+        }
+        Insert: {
+          expires_at?: string | null
+          id?: number
+          token?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          expires_at?: string | null
+          id?: number
+          token?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      petro_sync_runs: {
+        Row: {
+          details: Json | null
+          finished_at: string | null
+          id: number
+          ok: boolean | null
+          started_at: string | null
+        }
+        Insert: {
+          details?: Json | null
+          finished_at?: string | null
+          id?: number
+          ok?: boolean | null
+          started_at?: string | null
+        }
+        Update: {
+          details?: Json | null
+          finished_at?: string | null
+          id?: number
+          ok?: boolean | null
+          started_at?: string | null
+        }
+        Relationships: []
+      }
+      petro_vehicles: {
+        Row: {
+          branch: string | null
+          brand: string | null
+          car_type: string | null
+          consumption_rate: number | null
+          fuel_type: string | null
+          has_nfc: boolean | null
+          id: number
+          insurance_expiry: string | null
+          is_blocked: boolean | null
+          license_expiry: string | null
+          odometer: number | null
+          plate_ar: string | null
+          plate_en: string | null
+          plate_key: string | null
+          raw: Json | null
+          status: number | null
+          synced_at: string | null
+        }
+        Insert: {
+          branch?: string | null
+          brand?: string | null
+          car_type?: string | null
+          consumption_rate?: number | null
+          fuel_type?: string | null
+          has_nfc?: boolean | null
+          id: number
+          insurance_expiry?: string | null
+          is_blocked?: boolean | null
+          license_expiry?: string | null
+          odometer?: number | null
+          plate_ar?: string | null
+          plate_en?: string | null
+          plate_key?: string | null
+          raw?: Json | null
+          status?: number | null
+          synced_at?: string | null
+        }
+        Update: {
+          branch?: string | null
+          brand?: string | null
+          car_type?: string | null
+          consumption_rate?: number | null
+          fuel_type?: string | null
+          has_nfc?: boolean | null
+          id?: number
+          insurance_expiry?: string | null
+          is_blocked?: boolean | null
+          license_expiry?: string | null
+          odometer?: number | null
+          plate_ar?: string | null
+          plate_en?: string | null
+          plate_key?: string | null
+          raw?: Json | null
+          status?: number | null
+          synced_at?: string | null
+        }
+        Relationships: []
+      }
+      petro_washing_bills: {
+        Row: {
+          branch: string | null
+          cost: number | null
+          cost_inc_vat: number | null
+          created_at_petro: string | null
+          id: number
+          plate_ar: string | null
+          raw: Json | null
+          synced_at: string | null
+          vehicle_id: number | null
+          washing_center: string | null
+          washing_type: string | null
+          worker_name: string | null
+        }
+        Insert: {
+          branch?: string | null
+          cost?: number | null
+          cost_inc_vat?: number | null
+          created_at_petro?: string | null
+          id: number
+          plate_ar?: string | null
+          raw?: Json | null
+          synced_at?: string | null
+          vehicle_id?: number | null
+          washing_center?: string | null
+          washing_type?: string | null
+          worker_name?: string | null
+        }
+        Update: {
+          branch?: string | null
+          cost?: number | null
+          cost_inc_vat?: number | null
+          created_at_petro?: string | null
+          id?: number
+          plate_ar?: string | null
+          raw?: Json | null
+          synced_at?: string | null
+          vehicle_id?: number | null
+          washing_center?: string | null
+          washing_type?: string | null
+          worker_name?: string | null
+        }
+        Relationships: []
+      }
       petroapp_mappings: {
         Row: {
           active: boolean
@@ -3592,7 +4132,41 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      petro_fuel_bills_v: {
+        Row: {
+          billed_at: string | null
+          branch: string | null
+          cost: number | null
+          cost_inc_vat: number | null
+          driver_id: number | null
+          driver_name: string | null
+          fuel_price: number | null
+          fuel_type: string | null
+          id: number | null
+          lat: number | null
+          liters: number | null
+          lng: number | null
+          odometer: number | null
+          odometer_image: string | null
+          plate_ar: string | null
+          plate_en: string | null
+          plate_key: string | null
+          raw: Json | null
+          service_fee: number | null
+          station: string | null
+          station_branch: string | null
+          synced_at: string | null
+          vehicle_id: number | null
+        }
+        Relationships: []
+      }
+      petro_status: {
+        Row: {
+          last_run_ok: boolean | null
+          last_successful_sync: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       acknowledge_delay: {
@@ -3955,6 +4529,7 @@ export type Database = {
       }
       payment_allocate_fifo: { Args: { p_payment_id: string }; Returns: number }
       payment_auto_allocate: { Args: { p_payment_id: string }; Returns: number }
+      petro_token_expiry: { Args: never; Returns: string }
       petroapp_assign: {
         Args: { p_asset: string; p_driver?: string; p_tx: string }
         Returns: undefined

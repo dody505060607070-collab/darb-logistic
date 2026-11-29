@@ -449,6 +449,13 @@
       "when": 1795814638102,
       "tag": "0063_petroapp_full_tank_strict_state",
       "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1795913382410,
+      "tag": "0064_migration",
+      "breakpoints": true
     }
   ]
 }

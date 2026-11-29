@@ -50,6 +50,8 @@ import { Route as ApiPublicJobsDailyReportRouteImport } from './routes/api/publi
 import { Route as ApiPublicJobsTaskRemindersRouteImport } from './routes/api/public/jobs/task-reminders'
 import { Route as ApiPublicJobsWhatsappOutboxRouteImport } from './routes/api/public/jobs/whatsapp-outbox'
 import { Route as ApiPublicJobsWhatsappSendRouteImport } from './routes/api/public/jobs/whatsapp-send'
+import { Route as ApiPublicPetroSyncRouteImport } from './routes/api/public/petro/sync'
+import { Route as ApiPublicPetroTokenRouteImport } from './routes/api/public/petro/token'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -260,6 +262,16 @@ const ApiPublicJobsWhatsappSendRoute =
     path: '/api/public/jobs/whatsapp-send',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicPetroSyncRoute = ApiPublicPetroSyncRouteImport.update({
+  id: '/api/public/petro/sync',
+  path: '/api/public/petro/sync',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicPetroTokenRoute = ApiPublicPetroTokenRouteImport.update({
+  id: '/api/public/petro/token',
+  path: '/api/public/petro/token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -303,6 +315,8 @@ export interface FileRoutesByFullPath {
   '/api/public/jobs/task-reminders': typeof ApiPublicJobsTaskRemindersRoute
   '/api/public/jobs/whatsapp-outbox': typeof ApiPublicJobsWhatsappOutboxRoute
   '/api/public/jobs/whatsapp-send': typeof ApiPublicJobsWhatsappSendRoute
+  '/api/public/petro/sync': typeof ApiPublicPetroSyncRoute
+  '/api/public/petro/token': typeof ApiPublicPetroTokenRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -346,6 +360,8 @@ export interface FileRoutesByTo {
   '/api/public/jobs/task-reminders': typeof ApiPublicJobsTaskRemindersRoute
   '/api/public/jobs/whatsapp-outbox': typeof ApiPublicJobsWhatsappOutboxRoute
   '/api/public/jobs/whatsapp-send': typeof ApiPublicJobsWhatsappSendRoute
+  '/api/public/petro/sync': typeof ApiPublicPetroSyncRoute
+  '/api/public/petro/token': typeof ApiPublicPetroTokenRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -390,6 +406,8 @@ export interface FileRoutesById {
   '/api/public/jobs/task-reminders': typeof ApiPublicJobsTaskRemindersRoute
   '/api/public/jobs/whatsapp-outbox': typeof ApiPublicJobsWhatsappOutboxRoute
   '/api/public/jobs/whatsapp-send': typeof ApiPublicJobsWhatsappSendRoute
+  '/api/public/petro/sync': typeof ApiPublicPetroSyncRoute
+  '/api/public/petro/token': typeof ApiPublicPetroTokenRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -435,6 +453,8 @@ export interface FileRouteTypes {
     | '/api/public/jobs/task-reminders'
     | '/api/public/jobs/whatsapp-outbox'
     | '/api/public/jobs/whatsapp-send'
+    | '/api/public/petro/sync'
+    | '/api/public/petro/token'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -478,6 +498,8 @@ export interface FileRouteTypes {
     | '/api/public/jobs/task-reminders'
     | '/api/public/jobs/whatsapp-outbox'
     | '/api/public/jobs/whatsapp-send'
+    | '/api/public/petro/sync'
+    | '/api/public/petro/token'
   id:
     | '__root__'
     | '/'
@@ -521,6 +543,8 @@ export interface FileRouteTypes {
     | '/api/public/jobs/task-reminders'
     | '/api/public/jobs/whatsapp-outbox'
     | '/api/public/jobs/whatsapp-send'
+    | '/api/public/petro/sync'
+    | '/api/public/petro/token'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -565,6 +589,8 @@ export interface RootRouteChildren {
   ApiPublicJobsTaskRemindersRoute: typeof ApiPublicJobsTaskRemindersRoute
   ApiPublicJobsWhatsappOutboxRoute: typeof ApiPublicJobsWhatsappOutboxRoute
   ApiPublicJobsWhatsappSendRoute: typeof ApiPublicJobsWhatsappSendRoute
+  ApiPublicPetroSyncRoute: typeof ApiPublicPetroSyncRoute
+  ApiPublicPetroTokenRoute: typeof ApiPublicPetroTokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -856,6 +882,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicJobsWhatsappSendRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/petro/sync': {
+      id: '/api/public/petro/sync'
+      path: '/api/public/petro/sync'
+      fullPath: '/api/public/petro/sync'
+      preLoaderRoute: typeof ApiPublicPetroSyncRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/petro/token': {
+      id: '/api/public/petro/token'
+      path: '/api/public/petro/token'
+      fullPath: '/api/public/petro/token'
+      preLoaderRoute: typeof ApiPublicPetroTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -901,6 +941,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicJobsTaskRemindersRoute: ApiPublicJobsTaskRemindersRoute,
   ApiPublicJobsWhatsappOutboxRoute: ApiPublicJobsWhatsappOutboxRoute,
   ApiPublicJobsWhatsappSendRoute: ApiPublicJobsWhatsappSendRoute,
+  ApiPublicPetroSyncRoute: ApiPublicPetroSyncRoute,
+  ApiPublicPetroTokenRoute: ApiPublicPetroTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
