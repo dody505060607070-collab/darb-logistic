@@ -17,17 +17,19 @@ export const Route = createFileRoute("/api/public/petro/token")({
         const { safeEqual, jwtExp, adminClient } = await import("@/lib/petro/auth.server");
         const secret = process.env["PETRO_SYNC_SECRET"] ?? "";
         if (!safeEqual(request.headers.get("x-petro-sync-secret") ?? "", secret)) return json({ ok: false, error: "bad secret" }, 401);
-        const parsed = z.object({ token: z.string().min(20).max(4000) }).safeParse(await request.json().catch(() => null));
+        const parsed = z.object({ token: z.string().min(20).max(4000), fingerprint: z.string().max(500).optional() }).safeParse(await request.json().catch(() => null));
         if (!parsed.success) return json({ ok: false, error: "missing token" }, 400);
         const token = parsed.data.token.replace(/^Bearer\s+/i, "").trim();
         const exp = jwtExp(token);
         if (!exp) return json({ ok: false, error: "malformed token" }, 400);
         if (exp * 1000 < Date.now()) return json({ ok: false, error: "token already expired" }, 400);
         const admin = await adminClient();
-        const { data: cur } = await admin.from("petro_settings").select("token").eq("id", 1).maybeSingle();
-        const changed = (cur as { token?: string } | null)?.token !== token;
+        const { data: cur } = await admin.from("petro_settings").select("token,fingerprint").eq("id", 1).maybeSingle();
+        const fp = parsed.data.fingerprint?.trim() || null;
+        const c = cur as { token?: string; fingerprint?: string | null } | null;
+        const changed = c?.token !== token || (fp !== null && c?.fingerprint !== fp);
         if (changed) {
-          const { error } = await admin.from("petro_settings").upsert({ id: 1, token, expires_at: new Date(exp * 1000).toISOString(), updated_at: new Date().toISOString(), updated_by: "chrome-extension" });
+          const { error } = await admin.from("petro_settings").upsert({ id: 1, token, ...(fp ? { fingerprint: fp } : {}), expires_at: new Date(exp * 1000).toISOString(), updated_at: new Date().toISOString(), updated_by: "chrome-extension" });
           if (error) return json({ ok: false, error: "save failed" }, 500);
         }
         return json({ ok: true, changed, expiresAt: new Date(exp * 1000).toISOString() });

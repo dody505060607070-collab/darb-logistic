@@ -40,6 +40,21 @@ function chunk<T>(arr: T[], n = 500): T[][] {
 }
 
 
+const LOGIN_MSG = "تنبيه من نظام شتاء: ربط بترو آب متوقف أو سينتهي قريبًا. افتح app.petroapp.com.sa على الكمبيوتر الذي عليه إضافة درب وسجّل الدخول (مع كود التحقق). سيتكرر هذا التنبيه حتى يعود الربط.";
+
+/** WhatsApp the responsible staff (owner + ops manager) every 12h while the Petro login is missing, expired, OTP-blocked or < 24h from expiry. */
+async function alertIfLoginNeeded(admin: any, ok: boolean, details: Record<string, unknown>) {
+  try {
+    const exp = details.tokenExpiresAt ? Date.parse(String(details.tokenExpiresAt)) : 0;
+    const soon = exp > 0 && exp - Date.now() < 24 * 3600_000;
+    const vals = Object.values(details).map(String).join(" ");
+    const blocked = !ok && /NO_TOKEN|EXPIRED|AUTH|OTP|HTTP 40[13]/.test(vals);
+    if (!ok && !details.error && /HTTP 403/.test(vals)) details.error = "PETRO_OTP_REQUIRED";
+    details.loginNeeded = blocked || soon;
+    if (blocked || soon) details.loginAlerts = (await admin.rpc("petro_login_alert", { p_body: LOGIN_MSG })).data ?? 0;
+  } catch { /* alert is best-effort; sync result still recorded */ }
+}
+
 export async function runPetroSync(body: { from?: string; to?: string } = {}) {
 
   const admin = await adminClient();
@@ -47,6 +62,7 @@ export async function runPetroSync(body: { from?: string; to?: string } = {}) {
   const { data: run } = await admin.from("petro_sync_runs").insert({ details: { trigger: body.from ? "backfill" : "cron" } }).select("id").single();
   const details: Record<string, unknown> = {};
   const finish = async (ok: boolean, status = 200) => {
+    await alertIfLoginNeeded(admin, ok, details);
     await admin.from("petro_sync_runs").update({ finished_at: new Date().toISOString(), ok, details }).eq("id", run?.id);
     return { ok, status, details };
   };
@@ -56,7 +72,8 @@ export async function runPetroSync(body: { from?: string; to?: string } = {}) {
   details.tokenExpiresAt = exp ? new Date(exp * 1000).toISOString() : null;
   if (exp && exp * 1000 < Date.now()) { details.error = "PETRO_TOKEN_EXPIRED"; return await finish(false, 401); }
 
-  const petro = new PetroClient({ token, fetch: throttledFetch(), pageDelayMs: 0 });
+  const { data: fpRow } = await admin.from("petro_settings").select("fingerprint").eq("id", 1).maybeSingle();
+  const petro = new PetroClient({ token, fingerprint: (fpRow as any)?.fingerprint || undefined, fetch: throttledFetch(), pageDelayMs: 0 });
 
   const upsert = async (table: string, rows: Record<string, unknown>[], onConflict: string) => {
     const clean = rows.filter((r) => onConflict.split(",").every((k) => r[k.trim()] !== null && r[k.trim()] !== undefined));

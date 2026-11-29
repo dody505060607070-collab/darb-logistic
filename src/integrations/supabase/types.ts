@@ -2368,6 +2368,7 @@ export type Database = {
       petro_settings: {
         Row: {
           expires_at: string | null
+          fingerprint: string | null
           id: number
           token: string | null
           updated_at: string | null
@@ -2375,6 +2376,7 @@ export type Database = {
         }
         Insert: {
           expires_at?: string | null
+          fingerprint?: string | null
           id?: number
           token?: string | null
           updated_at?: string | null
@@ -2382,6 +2384,7 @@ export type Database = {
         }
         Update: {
           expires_at?: string | null
+          fingerprint?: string | null
           id?: number
           token?: string | null
           updated_at?: string | null
@@ -4529,6 +4532,7 @@ export type Database = {
       }
       payment_allocate_fifo: { Args: { p_payment_id: string }; Returns: number }
       payment_auto_allocate: { Args: { p_payment_id: string }; Returns: number }
+      petro_login_alert: { Args: { p_body: string }; Returns: number }
       petro_token_expiry: { Args: never; Returns: string }
       petroapp_assign: {
         Args: { p_asset: string; p_driver?: string; p_tx: string }

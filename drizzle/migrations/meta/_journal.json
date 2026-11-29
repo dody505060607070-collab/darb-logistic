@@ -463,6 +463,13 @@
       "when": 1795913671271,
       "tag": "0065_petro_revoke_anon",
       "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1795915464741,
+      "tag": "0066_petro_fingerprint_login_alert",
+      "breakpoints": true
     }
   ]
 }
