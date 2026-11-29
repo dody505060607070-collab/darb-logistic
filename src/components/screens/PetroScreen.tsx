@@ -23,7 +23,7 @@ export function PetroStatusBadge() {
   const s = useQuery({ queryKey: ["petro", "status"], queryFn: async () => (await rows(db.from("petro_status").select("*")))[0] ?? null, staleTime: 60000 });
   const v = s.data;
   if (!v || !v.last_successful_sync) return <Badge tone="neutral">بترو: لم يتم الربط</Badge>;
-  const fresh = Date.now() - new Date(v.last_successful_sync).getTime() < 30 * 60000;
+  const fresh = Date.now() - new Date(v.last_successful_sync).getTime() < 45 * 60000;
   if (v.last_run_ok === false) return <Badge tone="danger">ربط بترو متوقف — سجّل دخول في بترو</Badge>;
   return fresh ? <Badge tone="success">بترو متصل</Badge> : <Badge tone="warning">آخر مزامنة بترو قديمة</Badge>;
 }
