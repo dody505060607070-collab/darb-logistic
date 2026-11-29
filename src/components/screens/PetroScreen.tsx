@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Fuel } from "lucide-react";
 import { PetroLoginAlert, usePetroStatus } from "@/components/darb/PetroLoginAlert";
+import { PetroAssetLink } from "@/components/darb/PetroVehicleFuel";
 import { AppShell } from "@/components/darb/AppShell";
 import { Badge, DataTable, Kpi, PageHeader, Panel, type Col } from "@/components/darb/ui";
 import { Input } from "@/components/ui/input";
@@ -34,7 +35,7 @@ function PetroPage() {
   const [kind, setKind] = useState("");
 
   const bal = useQuery(q(["bal"], () => rows(db.from("petro_balances").select("*").order("captured_at", { ascending: false }).limit(1))));
-  const fuel = useQuery(q(["fuel", from, to], () => rows(db.from("petro_fuel_bills_v").select("id,billed_at,plate_ar,plate_en,branch,driver_name,fuel_type,liters,cost_inc_vat,station,odometer").gte("billed_at", from).lte("billed_at", `${to}T23:59:59`).order("billed_at", { ascending: false }).limit(2000))));
+  const fuel = useQuery(q(["fuel", from, to], () => rows(db.from("petro_fuel_bills_v").select("id,vehicle_id,billed_at,plate_ar,plate_en,branch,driver_name,fuel_type,liters,cost_inc_vat,station,odometer").gte("billed_at", from).lte("billed_at", `${to}T23:59:59`).order("billed_at", { ascending: false }).limit(2000))));
   const odo = useQuery(q(["odo", month], () => rows(db.from("petro_odometer_report").select("*").eq("month", month))));
   const oil = useQuery(q(["oil"], () => rows(db.from("petro_oil_change_due").select("*").order("remaining_km"))));
   const svc = useQuery(q(["svc", kind], () => { let x = db.from("petro_service_bills").select("*").order("created_at_petro", { ascending: false }).limit(1000); if (kind) x = x.eq("kind", kind); return rows(x); }));
@@ -52,6 +53,7 @@ function PetroPage() {
   const fuelCols: Col<R>[] = [
     { key: "billed_at", label: "التاريخ", render: (r) => fmtDateTime(r.billed_at) },
     { key: "plate_ar", label: "اللوحة", render: (r) => r.plate_ar || r.plate_en || "—" },
+    { key: "vehicle_id", label: "مركبة درب", render: (r) => <PetroAssetLink vehicleId={r.vehicle_id} /> },
     { key: "branch", label: "الفرع" }, { key: "driver_name", label: "السائق" }, { key: "fuel_type", label: "الوقود" },
     { key: "liters", label: "لتر", render: (r) => fmtNum(r.liters, 2) },
     { key: "cost_inc_vat", label: "التكلفة شامل الضريبة", render: (r) => fmtSAR(r.cost_inc_vat) },

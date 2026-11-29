@@ -43,3 +43,11 @@ describe("PetroApp extension push", () => {
     expect(petroLoginWarning(null, now)).toBeNull();
   });
 });
+
+import { arPlateKey } from "@/lib/petro/ingest";
+describe("arPlateKey links Darb and PetroApp plates", () => {
+  it("matches Latin/Arabic-Indic digits and hamza forms", () => {
+    expect(arPlateKey("4208 - أ ط م")).toBe(arPlateKey("٤ ٢ ٠ ٨ - ا ط م"));
+    expect(arPlateKey("4208 - أ ط م")).not.toBe(arPlateKey("٤ ٢ ٠ ٧ - ا ط م"));
+  });
+});

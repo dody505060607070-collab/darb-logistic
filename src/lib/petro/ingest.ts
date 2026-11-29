@@ -70,3 +70,12 @@ export function safeEqual(a: string, b: string): boolean {
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return diff === 0;
 }
+
+const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+/** Arabic plate in any form ("4208 - أ ط م" or "٤ ٢ ٠ ٨ - ا ط م") → one comparable key (4208اطم). */
+export function arPlateKey(plate: string | null | undefined): string {
+  return String(plate ?? "")
+    .replace(/[٠-٩]/g, (d) => String(AR_DIGITS.indexOf(d)))
+    .replace(/[أإآ]/g, "ا").replace(/ى/g, "ي")
+    .replace(/[^0-9\u0621-\u064A]/g, "");
+}

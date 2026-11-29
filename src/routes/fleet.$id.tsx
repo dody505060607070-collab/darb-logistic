@@ -1,4 +1,5 @@
 import { RecordActions } from "@/components/darb/RecordActions";
+import { PetroVehicleFuel } from "@/components/darb/PetroVehicleFuel";
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, FileText, Gauge, MapPin, Pencil, Plus, Truck, Upload, Wrench } from "lucide-react";
@@ -149,6 +150,8 @@ function AssetProfile() {
             ]} />
         </Panel>
       </div>
+
+      <PetroVehicleFuel assetId={id} />
 
       <EntityDialog open={edit} onOpenChange={setEdit} title={`تعديل ${a.code}`} table="assets" fields={ASSET_FIELDS} record={a} invalidate={["assets"]} />
       <EntityDialog open={docEdit !== undefined} onOpenChange={(o) => !o && setDocEdit(undefined)} title="مستند المركبة" table="documents"
