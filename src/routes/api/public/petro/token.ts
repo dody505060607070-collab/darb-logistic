@@ -8,7 +8,7 @@ const cors = {
 };
 const json = (b: unknown, status = 200) => Response.json(b, { status, headers: cors });
 
-// Receives a fresh PetroApp dashboard token from the owner's Chrome extension (shared secret header).
+// Stores the token without contacting PetroApp (the site server cannot reach it). Receives a fresh PetroApp dashboard token from the owner's Chrome extension (shared secret header).
 export const Route = createFileRoute("/api/public/petro/token")({
   server: {
     handlers: {
@@ -23,20 +23,12 @@ export const Route = createFileRoute("/api/public/petro/token")({
         const exp = jwtExp(token);
         if (!exp) return json({ ok: false, error: "malformed token" }, 400);
         if (exp * 1000 < Date.now()) return json({ ok: false, error: "token already expired" }, 400);
-        const { PetroClient, PetroAuthError } = await import("@/lib/petro/client.server");
-        try { await new PetroClient({ token }).dashboard(); }
-        catch (e) {
-          if (e instanceof PetroAuthError) return json({ ok: false, error: "Petro rejected this token" }, 400);
-          return json({ ok: false, error: "Could not reach Petro" }, 502);
-        }
         const admin = await adminClient();
         const { data: cur } = await admin.from("petro_settings").select("token").eq("id", 1).maybeSingle();
         const changed = (cur as { token?: string } | null)?.token !== token;
         if (changed) {
           const { error } = await admin.from("petro_settings").upsert({ id: 1, token, expires_at: new Date(exp * 1000).toISOString(), updated_at: new Date().toISOString(), updated_by: "chrome-extension" });
           if (error) return json({ ok: false, error: "save failed" }, 500);
-          const { runPetroSync } = await import("@/lib/petro/sync.server");
-          await runPetroSync({}).catch((e) => console.error("petro sync after token failed", e));
         }
         return json({ ok: true, changed, expiresAt: new Date(exp * 1000).toISOString() });
       },
