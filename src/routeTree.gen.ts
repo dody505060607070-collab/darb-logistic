@@ -28,6 +28,7 @@ import { Route as MaintenanceWalletRouteImport } from './routes/maintenance-wall
 import { Route as MyAccountRouteImport } from './routes/my-account'
 import { Route as MyDocumentsRouteImport } from './routes/my-documents'
 import { Route as OperationsRouteImport } from './routes/operations'
+import { Route as PetroRouteImport } from './routes/petro'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RepairCenterRouteImport } from './routes/repair-center'
 import { Route as ReportsRouteImport } from './routes/reports'
@@ -146,6 +147,11 @@ const MyDocumentsRoute = MyDocumentsRouteImport.update({
 const OperationsRoute = OperationsRouteImport.update({
   id: '/operations',
   path: '/operations',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PetroRoute = PetroRouteImport.update({
+  id: '/petro',
+  path: '/petro',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -293,6 +299,7 @@ export interface FileRoutesByFullPath {
   '/my-account': typeof MyAccountRoute
   '/my-documents': typeof MyDocumentsRoute
   '/operations': typeof OperationsRoute
+  '/petro': typeof PetroRoute
   '/privacy': typeof PrivacyRoute
   '/repair-center': typeof RepairCenterRoute
   '/reports': typeof ReportsRoute
@@ -338,6 +345,7 @@ export interface FileRoutesByTo {
   '/my-account': typeof MyAccountRoute
   '/my-documents': typeof MyDocumentsRoute
   '/operations': typeof OperationsRoute
+  '/petro': typeof PetroRoute
   '/privacy': typeof PrivacyRoute
   '/repair-center': typeof RepairCenterRoute
   '/reports': typeof ReportsRoute
@@ -384,6 +392,7 @@ export interface FileRoutesById {
   '/my-account': typeof MyAccountRoute
   '/my-documents': typeof MyDocumentsRoute
   '/operations': typeof OperationsRoute
+  '/petro': typeof PetroRoute
   '/privacy': typeof PrivacyRoute
   '/repair-center': typeof RepairCenterRoute
   '/reports': typeof ReportsRoute
@@ -431,6 +440,7 @@ export interface FileRouteTypes {
     | '/my-account'
     | '/my-documents'
     | '/operations'
+    | '/petro'
     | '/privacy'
     | '/repair-center'
     | '/reports'
@@ -476,6 +486,7 @@ export interface FileRouteTypes {
     | '/my-account'
     | '/my-documents'
     | '/operations'
+    | '/petro'
     | '/privacy'
     | '/repair-center'
     | '/reports'
@@ -521,6 +532,7 @@ export interface FileRouteTypes {
     | '/my-account'
     | '/my-documents'
     | '/operations'
+    | '/petro'
     | '/privacy'
     | '/repair-center'
     | '/reports'
@@ -567,6 +579,7 @@ export interface RootRouteChildren {
   MyAccountRoute: typeof MyAccountRoute
   MyDocumentsRoute: typeof MyDocumentsRoute
   OperationsRoute: typeof OperationsRoute
+  PetroRoute: typeof PetroRoute
   PrivacyRoute: typeof PrivacyRoute
   RepairCenterRoute: typeof RepairCenterRoute
   ReportsRoute: typeof ReportsRoute
@@ -726,6 +739,13 @@ declare module '@tanstack/react-router' {
       path: '/operations'
       fullPath: '/operations'
       preLoaderRoute: typeof OperationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/petro': {
+      id: '/petro'
+      path: '/petro'
+      fullPath: '/petro'
+      preLoaderRoute: typeof PetroRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -919,6 +939,7 @@ const rootRouteChildren: RootRouteChildren = {
   MyAccountRoute: MyAccountRoute,
   MyDocumentsRoute: MyDocumentsRoute,
   OperationsRoute: OperationsRoute,
+  PetroRoute: PetroRoute,
   PrivacyRoute: PrivacyRoute,
   RepairCenterRoute: RepairCenterRoute,
   ReportsRoute: ReportsRoute,
